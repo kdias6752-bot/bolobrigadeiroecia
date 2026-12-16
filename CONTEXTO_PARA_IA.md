@@ -17,7 +17,7 @@ O foco desta revisão é separar o que falta para uma primeira versão confiáve
 - A página inicial e `/encomenda` foram verificadas em viewport móvel de 375 px sem rolagem horizontal.
 - A suíte vigente tinha 15 testes aprovados: `python -m unittest discover -s tests -v`.
 - O documento [README.md](README.md) contém instruções locais e observações para publicação.
-- GitHub: repositório público criado em <https://github.com/kdias6752-bot/bolobrigadeiroecia>. O commit local inicial `712a4c6` ainda não foi enviado; a autenticação Git foi bloqueada pelo ambiente não interativo. Não afirmar que o código já está no GitHub até verificar o repositório remoto.
+- GitHub: repositório público em <https://github.com/kdias6752-bot/bolobrigadeiroecia>. O código e este documento estão publicados na branch `main`; confirme o estado remoto antes de assumir que alterações locais posteriores também foram enviadas.
 
 ## Arquivos para começar
 
