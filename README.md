@@ -2,6 +2,8 @@
 
 Site Flask responsivo com vitrine, SQLite, solicitação de encomendas, controle de capacidade e painel administrativo.
 
+Para revisão por outra IA, consulte o [contexto do projeto e backlog inicial](CONTEXTO_PARA_IA.md).
+
 ## Rodar localmente no Windows
 
 No PowerShell, na pasta do projeto:
