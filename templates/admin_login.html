@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso ao painel | Bolo Brigadeiro &amp; Cia{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container" style="max-width: 32rem">
+      <h1 class="title is-2 section-heading">Painel da confeitaria</h1>
+      <form method="post" class="box">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label class="label" for="password">Senha</label>
+          <div class="control">
+            <input class="input" id="password" name="password" type="password"
+              autocomplete="current-password" required>
+          </div>
+        </div>
+        <button class="button is-brand" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

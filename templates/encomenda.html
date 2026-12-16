@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Fazer encomenda | Bolo Brigadeiro &amp; Cia{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="mb-5">
+        <p class="heading">VAMOS PLANEJAR SUA COMEMORAÇÃO</p>
+        <h1 class="title is-2 section-heading">Solicitar encomenda</h1>
+        <p>Preencha os detalhes para receber uma estimativa. O pedido só será confirmado após combinarmos pelo WhatsApp.</p>
+      </div>
+
+      {% if not products and not kits %}
+        <div class="notification is-warning is-light">
+          Ainda não há itens no cardápio. A confeitaria precisa cadastrar produtos e preços no
+          <a href="{{ url_for('admin_login') }}">painel</a> antes de receber encomendas pelo site.
+        </div>
+      {% endif %}
+
+      <form method="post" class="box">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h2 class="title is-4">Seus dados</h2>
+        <div class="field">
+          <label class="label" for="name">Nome</label>
+          <div class="control">
+            <input class="input" id="name" name="name" maxlength="120" required
+              autocomplete="name" value="{{ form.get('name', '') }}">
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="whatsapp">Seu WhatsApp com DDD</label>
+          <div class="control">
+            <input class="input" id="whatsapp" name="whatsapp" type="tel" maxlength="20"
+              placeholder="(11) 99999-9999" autocomplete="tel" required
+              value="{{ form.get('whatsapp', '') }}">
+          </div>
+        </div>
+
+        <h2 class="title is-4 mt-6">Sobre a comemoração</h2>
+        <div class="columns">
+          <div class="column">
+            <div class="field">
+              <label class="label" for="event_date">Data do evento</label>
+              <div class="control">
+                <input class="input" id="event_date" name="event_date" type="date"
+                  min="{{ today_plus_three }}" required
+                  value="{{ suggested_date or form.get('event_date', '') }}">
+              </div>
+              <p class="help">Precisamos de pelo menos 3 dias de antecedência.</p>
+            </div>
+          </div>
+          <div class="column">
+            <div class="field">
+              <label class="label" for="occasion">Ocasião</label>
+              <div class="control select is-fullwidth">
+                <select id="occasion" name="occasion" required>
+                  <option value="">Selecione</option>
+                  {% for occasion in occasions %}
+                    <option value="{{ occasion }}" {% if form.get('occasion') == occasion %}selected{% endif %}>
+                      {{ occasion }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="theme">Tema ou sabor desejado</label>
+          <div class="control">
+            <input class="input" id="theme" name="theme" maxlength="160"
+              value="{{ form.get('theme', '') }}">
+          </div>
+        </div>
+
+        <h2 class="title is-4 mt-6">Escolha produtos e kits</h2>
+        {% if products or kits %}
+          <p class="help mb-3">Informe a quantidade desejada de cada item. Deixe em branco os que não quiser.</p>
+          {% for category, category_products in product_groups.items() %}
+            <details class="catalog-group" {% if loop.first %}open{% endif %}>
+              <summary>{{ category }} <span class="tag is-light">{{ category_products | length }}</span></summary>
+              {% if category in category_minimums %}
+                <p class="help mt-2">Pedido mínimo de {{ category_minimums[category] | quantity }} unidades no total desta categoria.</p>
+              {% endif %}
+              <div class="columns is-multiline mt-2">
+                {% for product in category_products %}
+                  <div class="column is-half">
+                    <div class="box">
+                      {% if product.image_url and loop.first %}
+                        <figure class="image mb-3">
+                          <img class="catalog-image" src="{{ product.image_url }}" alt="{{ product.category }}" loading="lazy">
+                        </figure>
+                      {% endif %}
+                      <p class="has-text-weight-semibold">{{ product.name }}</p>
+                      {% if product.description %}<p class="is-size-7 mb-2">{{ product.description }}</p>{% endif %}
+                      {% if product.category in categories_without_dimensions %}
+                        <p class="help mb-2">Peso/tamanho não informado; consulte a confeitaria.</p>
+                      {% endif %}
+                      <p class="has-text-weight-semibold mb-2">
+                        {{ product.price_cents | brl }} {{ product.unit_label | price_unit }}
+                      </p>
+                      <label class="label is-small" for="product_{{ product.id }}">
+                        Quantidade ({{ product.unit_label }})
+                      </label>
+                      <input class="input" id="product_{{ product.id }}" name="product_{{ product.id }}"
+                        type="number" min="{{ product.minimum_quantity }}" step="{{ product.quantity_step }}"
+                        max="1000" inputmode="decimal"
+                        value="{{ form.get('product_' ~ product.id, '') }}">
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </details>
+          {% endfor %}
+          {% if kits %}
+            <h3 class="title is-5 mt-5">Kits festa</h3>
+            <div class="columns is-multiline">
+            {% for kit in kits %}
+              <div class="column is-half">
+                <div class="box">
+                  {% if kit.image_url %}
+                    <figure class="image mb-3">
+                      <img class="catalog-image" src="{{ kit.image_url }}" alt="{{ kit.name }}" loading="lazy">
+                    </figure>
+                  {% endif %}
+                  <p class="has-text-weight-semibold">{{ kit.name }}</p>
+                  {% if kit.description %}<p class="is-size-7">{{ kit.description }}</p>{% endif %}
+                  <p class="mb-2">{{ kit.price_cents | brl }} / kit</p>
+                  <label class="label is-small" for="kit_{{ kit.id }}">Quantidade (kit)</label>
+                  <input class="input" id="kit_{{ kit.id }}" name="kit_{{ kit.id }}"
+                    type="number" min="{{ kit.minimum_quantity }}" step="{{ kit.quantity_step }}"
+                    max="1000" inputmode="numeric"
+                    value="{{ form.get('kit_' ~ kit.id, '') }}">
+                </div>
+              </div>
+            {% endfor %}
+            </div>
+          {% endif %}
+        {% else %}
+          <p class="has-text-grey">O cardápio será exibido aqui quando estiver cadastrado.</p>
+        {% endif %}
+
+        <div class="field mt-5">
+          <label class="label" for="observations">Observações</label>
+          <div class="control">
+            <textarea class="textarea" id="observations" name="observations" maxlength="1500"
+              rows="4">{{ form.get('observations', '') }}</textarea>
+          </div>
+        </div>
+        <p class="help mb-4">
+          Estimativa calculada com os preços atuais. Decoração, topo, personalização e disponibilidade são confirmados pela confeitaria.
+          A reserva da data requer sinal de 50% após confirmação.
+        </p>
+        <button class="button is-brand is-medium is-fullwidth order-submit" type="submit"
+          {% if not products and not kits %}disabled{% endif %}>
+          Calcular estimativa e enviar pedido
+        </button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

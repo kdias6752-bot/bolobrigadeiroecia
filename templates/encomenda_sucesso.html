@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Pedido recebido | Bolo Brigadeiro &amp; Cia{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="box has-text-centered">
+        <p class="heading">PEDIDO #{{ order_id }}</p>
+        <h1 class="title is-2 section-heading">Recebemos sua solicitação!</h1>
+        <p class="subtitle">A confeitaria ainda precisa confirmar os detalhes e a disponibilidade.</p>
+        <div class="notification is-light">
+          <p>Estimativa: <strong>{{ total_cents | brl }}</strong></p>
+          <p>Sinal para reserva ({{ deposit_percentage }}%): <strong>{{ deposit_cents | brl }}</strong></p>
+        </div>
+        {% if whatsapp_order_url %}
+          <a class="button is-brand is-medium" href="{{ whatsapp_order_url }}" target="_blank" rel="noopener">
+            Enviar pedido para o WhatsApp da confeitaria
+          </a>
+        {% else %}
+          <div class="notification is-warning is-light">
+            O contato comercial ainda não foi configurado. Anote o número do pedido e fale com a confeitaria.
+          </div>
+        {% endif %}
+        <p class="help mt-4">O pedido ficará como “novo” até a confirmação da confeitaria.</p>
+      </div>
+    </div>
+  </section>
+{% endblock %}

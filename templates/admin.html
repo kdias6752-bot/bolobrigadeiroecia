@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Painel da confeitaria | Bolo Brigadeiro &amp; Cia{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container is-max-widescreen">
+      <div class="level">
+        <div>
+          <p class="heading">ÁREA DA CONFEITARIA</p>
+          <h1 class="title is-2 section-heading">Pedidos e produção</h1>
+        </div>
+        <form method="post" action="{{ url_for('admin_logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button is-light" type="submit">Sair</button>
+        </form>
+      </div>
+
+      <section class="box">
+        <h2 class="title is-3">Semana: {{ week_start.strftime('%d/%m') }} a {{ week_end.strftime('%d/%m/%Y') }}</h2>
+        {% if week_orders %}
+          <div class="columns is-multiline">
+            {% for order in week_orders %}
+              <div class="column is-4">
+                <article class="notification is-light">
+                  <p class="heading">{{ order.event_date }}</p>
+                  <p class="title is-5">{{ order.customer_name }}</p>
+                  <p>{{ order.occasion }}{% if order.theme %} · {{ order.theme }}{% endif %}</p>
+                  <p>{{ order.estimated_total_cents | brl }} · {{ order.status | replace('_', ' ') }}</p>
+                </article>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="has-text-grey">Ainda não há pedidos ativos nesta semana.</p>
+        {% endif %}
+      </section>
+
+      <section class="box">
+        <h2 class="title is-3">Últimos 30 dias</h2>
+        <div class="columns has-text-centered">
+          <div class="column">
+            <p class="heading">VISUALIZAÇÕES DA PÁGINA</p>
+            <p class="title is-3">{{ metrics.page_views }}</p>
+            <p class="help">Contagem agregada, sem identificar visitantes.</p>
+          </div>
+          <div class="column">
+            <p class="heading">PEDIDOS RECEBIDOS</p>
+            <p class="title is-3">{{ recent_orders }}</p>
+          </div>
+          <div class="column">
+            <p class="heading">PEDIDOS CONFIRMADOS</p>
+            <p class="title is-3">{{ closed_orders }}</p>
+          </div>
+          <div class="column">
+            <p class="heading">DATAS CHEIAS/BLOQUEADAS</p>
+            <p class="title is-3">{{ metrics.capacity_rejections }}</p>
+          </div>
+        </div>
+        <p class="help">Visualizações não representam visitantes únicos. Anote separadamente o tempo economizado e os pedidos que precisaram de atendimento manual.</p>
+      </section>
+
+      <section class="box">
+        <h2 class="title is-3">Encomendas</h2>
+        {% if orders %}
+          {% for order in orders %}
+            <article class="card mb-4">
+              <div class="card-content">
+                <div class="columns is-vcentered">
+                  <div class="column">
+                    <p class="heading">Pedido #{{ order.id }} · {{ order.event_date }}</p>
+                    <p class="title is-5">{{ order.customer_name }} · {{ order.whatsapp }}</p>
+                    <p>{{ order.occasion }}{% if order.theme %} · Tema: {{ order.theme }}{% endif %}</p>
+                    {% if order.observations %}<p class="mt-2">Observações: {{ order.observations }}</p>{% endif %}
+                    <ul class="mt-2">
+                      {% for item in order_items[order.id] %}
+                        <li>
+                          {{ item.quantity | quantity }} {{ item.unit_label | unit_name(item.quantity) }}
+                          × {{ item.item_name }} ({{ item.unit_price_cents | brl }})
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    <p class="mt-2">
+                      Estimativa: <strong>{{ order.estimated_total_cents | brl }}</strong> ·
+                      Sinal: <strong>{{ order.deposit_suggested_cents | brl }}</strong>
+                    </p>
+                  </div>
+                  <div class="column is-4">
+                    <form method="post" action="{{ url_for('update_order', order_id=order.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <div class="field">
+                        <label class="label" for="status_{{ order.id }}">Status</label>
+                        <div class="control select is-fullwidth">
+                          <select id="status_{{ order.id }}" name="status">
+                            {% for value, label in statuses %}
+                              <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+                      </div>
+                      <label class="checkbox mb-3">
+                        <input type="checkbox" name="deposit_paid" {% if order.deposit_paid %}checked{% endif %}>
+                        Sinal pago
+                      </label>
+                      <button class="button is-brand is-small is-fullwidth mt-3" type="submit">Salvar pedido</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <p class="has-text-grey">Nenhuma encomenda recebida ainda.</p>
+        {% endif %}
+      </section>
+
+      <section class="box">
+        <h2 class="title is-3">Cardápio</h2>
+        <p class="mb-4">Cadastre somente itens e preços confirmados. Fotos devem ser autorizadas pela proprietária.</p>
+        <div class="columns">
+          {% for kind, title in [('product', 'Novo produto'), ('kit', 'Novo kit')] %}
+            <div class="column">
+              <form method="post" action="{{ url_for('create_catalog_item') }}" class="notification is-light">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="kind" value="{{ kind }}">
+                <h3 class="title is-5">{{ title }}</h3>
+                {% if kind == 'product' %}
+                  <div class="field">
+                    <label class="label" for="{{ kind }}_category">Categoria</label>
+                    <input class="input" id="{{ kind }}_category" name="category" maxlength="80">
+                  </div>
+                {% endif %}
+                <div class="field">
+                  <label class="label" for="{{ kind }}_name">Nome</label>
+                  <input class="input" id="{{ kind }}_name" name="name" maxlength="120" required>
+                </div>
+                <div class="field">
+                  <label class="label" for="{{ kind }}_description">Descrição</label>
+                  <textarea class="textarea" id="{{ kind }}_description" name="description" maxlength="500" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label class="label" for="{{ kind }}_price">Preço (R$)</label>
+                  <input class="input" id="{{ kind }}_price" name="price" type="number"
+                    min="0.01" step="0.01" required>
+                </div>
+                <div class="field">
+                  <label class="label" for="{{ kind }}_image">URL da foto autorizada (opcional)</label>
+                  <input class="input" id="{{ kind }}_image" name="image_url" type="text" maxlength="500">
+                </div>
+                <button class="button is-brand" type="submit">Adicionar</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+        {% for items, kind, title in [(products, 'products', 'Produtos cadastrados'), (kits, 'kits', 'Kits cadastrados')] %}
+          <h3 class="title is-5 mt-5">{{ title }}</h3>
+          {% if items %}
+            <div class="table-container">
+              <table class="table is-fullwidth is-striped">
+                <thead><tr><th>Nome</th>{% if kind == 'products' %}<th>Categoria</th>{% endif %}<th>Preço</th><th>Disponível</th><th></th></tr></thead>
+                <tbody>
+                  {% for item in items %}
+                    <tr>
+                      <td>{{ item.name }}</td>
+                      {% if kind == 'products' %}<td>{{ item.category }}</td>{% endif %}
+                      <td>
+                        <form class="field has-addons" method="post"
+                          action="{{ url_for('update_catalog_item', kind=kind, item_id=item.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <div class="control">
+                            <input class="input is-small" name="price" type="number" min="0.01"
+                              step="0.01" value="{{ '%.2f' | format(item.price_cents / 100) }}" required>
+                          </div>
+                          <div class="control">
+                            <button class="button is-small is-light" type="submit">Preço</button>
+                          </div>
+                        </form>
+                      </td>
+                      <td>{{ 'Sim' if item.active else 'Não' }}</td>
+                      <td>
+                        <form method="post" action="{{ url_for('toggle_catalog_item', kind=kind, item_id=item.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="button is-small is-light" type="submit">
+                            {{ 'Desativar' if item.active else 'Reativar' }}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="has-text-grey">Nenhum item cadastrado.</p>
+          {% endif %}
+        {% endfor %}
+      </section>
+
+      <section class="box">
+        <h2 class="title is-3">Agenda e capacidade</h2>
+        <p class="mb-4">Limite padrão: {{ default_capacity }} encomendas por dia. Defina uma exceção ou bloqueie uma data.</p>
+        <form method="post" action="{{ url_for('update_agenda') }}" class="columns is-multiline is-vcentered">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="column is-3">
+            <label class="label" for="agenda_date">Data</label>
+            <input class="input" id="agenda_date" type="date" name="event_date" min="{{ today_plus_three }}" required>
+          </div>
+          <div class="column is-2">
+            <label class="label" for="capacity">Capacidade</label>
+            <input class="input" id="capacity" type="number" name="capacity" min="1" max="100" value="{{ default_capacity }}" required>
+          </div>
+          <div class="column is-4">
+            <label class="label" for="agenda_note">Observação</label>
+            <input class="input" id="agenda_note" name="note" maxlength="160">
+          </div>
+          <div class="column is-2">
+            <label class="checkbox mt-5">
+              <input type="checkbox" name="blocked"> Bloquear dia
+            </label>
+          </div>
+          <div class="column is-1">
+            <button class="button is-brand mt-5" type="submit">Salvar</button>
+          </div>
+        </form>
+        {% if agenda %}
+          <div class="table-container">
+            <table class="table is-fullwidth is-striped">
+              <thead><tr><th>Data</th><th>Limite</th><th>Situação</th><th>Observação</th></tr></thead>
+              <tbody>
+                {% for day in agenda %}
+                  <tr>
+                    <td>{{ day.event_date }}</td>
+                    <td>{{ day.capacity }}</td>
+                    <td>{{ 'Bloqueada' if day.blocked else 'Disponível' }}</td>
+                    <td>{{ day.note }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </section>
+{% endblock %}

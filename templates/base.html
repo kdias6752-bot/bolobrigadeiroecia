@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Bolo Brigadeiro &amp; Cia{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"
+    >
+    <style>
+      :root {
+        --brand-cocoa: #58463c;
+        --brand-rose: #bd867d;
+        --brand-cream: #fffdf9;
+        --brand-gold: #b48b45;
+        --brand-sage: #b7c3a9;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--brand-cream);
+      }
+
+      .navbar,
+      .footer {
+        background: #fff;
+      }
+
+      .navbar-menu.is-active {
+        display: block;
+      }
+
+      .brand-name {
+        color: var(--brand-cocoa);
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+      }
+
+      .button.is-brand {
+        color: #fff;
+        background: var(--brand-rose);
+        border-color: var(--brand-rose);
+      }
+
+      .button.is-brand:hover {
+        color: #fff;
+        background: #9c665e;
+        border-color: #9c665e;
+      }
+
+      main {
+        flex: 1;
+      }
+
+      .welcome {
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 82% 45%, #f4e3db 0, transparent 34%),
+          linear-gradient(135deg, #fffaf5, #f4e9e3);
+      }
+
+      .welcome .title {
+        color: var(--brand-cocoa);
+      }
+
+      .welcome .subtitle {
+        color: #76585a;
+      }
+
+      .footer {
+        padding: 1.5rem;
+      }
+
+      .cake-art {
+        max-width: 26rem;
+        margin: 0 auto;
+        padding: 0.75rem;
+        border-radius: 1.8rem;
+        background: #fff;
+        box-shadow: 0 1.5rem 4rem rgba(84, 47, 50, 0.14);
+      }
+
+      .cake-art img,
+      .catalog-image {
+        width: 100%;
+        object-fit: cover;
+        border-radius: 1rem;
+      }
+
+      .cake-art img {
+        aspect-ratio: 1;
+        border-radius: 1.25rem;
+      }
+
+      .catalog-image {
+        height: 15rem;
+        background: #f5ece6;
+      }
+
+      .category-nav {
+        display: flex;
+        gap: 0.65rem;
+        overflow-x: auto;
+        padding: 0.25rem 0.1rem 0.75rem;
+        scrollbar-width: thin;
+      }
+
+      .category-nav .tag {
+        flex: 0 0 auto;
+        background: #f1dfd7;
+        color: var(--brand-cocoa);
+        text-decoration: none;
+      }
+
+      .catalog-card {
+        height: 100%;
+        border: 1px solid rgba(88, 70, 60, 0.08);
+        box-shadow: 0 0.5rem 1.5rem rgba(88, 70, 60, 0.07);
+      }
+
+      .catalog-card .card-content {
+        display: flex;
+        height: calc(100% - 15rem);
+        flex-direction: column;
+      }
+
+      .catalog-card .button {
+        margin-top: auto;
+        align-self: flex-start;
+      }
+
+      .featured-section {
+        background: #f8f2ed;
+      }
+
+      .brand-panel {
+        background: #f3e7df;
+        border-radius: 1.5rem;
+      }
+
+      .brand-badge {
+        color: var(--brand-gold);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .contact-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .order-submit {
+        height: auto;
+        min-height: 3rem;
+        white-space: normal;
+      }
+
+      details.catalog-group {
+        border: 1px solid #eadbd2;
+        border-radius: 0.75rem;
+        margin-bottom: 0.85rem;
+        padding: 0.75rem 1rem;
+      }
+
+      details.catalog-group summary {
+        cursor: pointer;
+        color: var(--brand-cocoa);
+        font-weight: 700;
+      }
+
+      .section-heading {
+        color: var(--brand-cocoa);
+      }
+
+      .anchor-section {
+        scroll-margin-top: 1rem;
+      }
+
+      @media (max-width: 768px) {
+        .hero.is-medium .hero-body {
+          padding: 3rem 1.5rem;
+        }
+      }
+    </style>
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <header>
+      <nav class="navbar" aria-label="Navegação principal">
+        <div class="container is-max-widescreen">
+          <div class="navbar-brand">
+            <a class="navbar-item brand-name" href="{{ url_for('home') }}">
+              Bolo Brigadeiro &amp; Cia
+            </a>
+            <a role="button" class="navbar-burger" aria-label="menu"
+              aria-expanded="false" data-target="mainNavigation">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          <div id="mainNavigation" class="navbar-menu">
+            <div class="navbar-end">
+              <a class="navbar-item" href="{{ url_for('home') }}#vitrine">Vitrine</a>
+              <a class="navbar-item" href="{{ url_for('encomenda') }}">Encomendar</a>
+              <a class="navbar-item" href="{{ url_for('admin_login') }}">Painel</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="container is-max-widescreen px-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="notification is-{{ 'danger' if category == 'danger' else category }} mt-4" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endwith %}
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="content has-text-centered">
+        <p class="has-text-grey">
+          Feito com carinho pela <strong class="brand-name">Bolo Brigadeiro &amp; Cia</strong>
+        </p>
+      </div>
+    </footer>
+    <script>
+      document.querySelectorAll(".navbar-burger").forEach((burger) => {
+        burger.addEventListener("click", () => {
+          const menu = document.getElementById(burger.dataset.target);
+          const expanded = burger.getAttribute("aria-expanded") === "true";
+          burger.setAttribute("aria-expanded", String(!expanded));
+          burger.classList.toggle("is-active", !expanded);
+          menu.classList.toggle("is-active", !expanded);
+        });
+      });
+    </script>
+  </body>
+</html>
